@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐹 Whack-a-Mole!</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', 'Chalkboard SE', cursive;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #4a2c17;
+            text-shadow: 2px 2px 0px #fff;
+            margin-bottom: 10px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .score-board {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            color: #333;
+            background: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .score-board span {
+            font-weight: bold;
+            color: #ff6b35;
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .hole {
+            width: 120px;
+            height: 120px;
+            background: radial-gradient(ellipse at center, #5c3a1e 0%, #3d2510 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 10px 20px rgba(0,0,0,0.4), 0 4px 8px rgba(0,0,0,0.2);
+            transition: transform 0.1s;
+        }
+
+        .hole:active {
+            transform: scale(0.95);
+        }
+
+        .mole {
+            font-size: 4rem;
+            position: absolute;
+            bottom: -80px;
+            transition: bottom 0.2s ease-out;
+            user-select: none;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .mole.up {
+            bottom: 10px;
+            animation: wiggle 0.3s ease infinite;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }
+
+        .mole.hit {
+            bottom: -80px;
+            transition: bottom 0.1s ease-in;
+        }
+
+        .btn {
+            font-family: inherit;
+            font-size: 1.5rem;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            color: white;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #ff6b35, #ff3333);
+        }
+
+        .btn-stop {
+            background: linear-gradient(135deg, #666, #333);
+        }
+
+        .message {
+            font-size: 1.8rem;
+            color: #4a2c17;
+            margin: 15px 0;
+            min-height: 50px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .hit-effect {
+            position: absolute;
+            font-size: 2rem;
+            animation: popUp 0.5s ease-out forwards;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        @keyframes popUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-60px) scale(1.5); opacity: 0; }
+        }
+
+        .instructions {
+            background: rgba(255,255,255,0.8);
+            padding: 10px 25px;
+            border-radius: 20px;
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 10px;
+        }
+
+        .grass {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: linear-gradient(to top, #228B22, #32CD32, transparent);
+            z-index: -1;
+        }
+
+        .cloud {
+            position: fixed;
+            font-size: 3rem;
+            opacity: 0.7;
+            animation: float 20s linear infinite;
+        }
+
+        .cloud:nth-child(1) { top: 5%; left: -10%; animation-duration: 25s; }
+        .cloud:nth-child(2) { top: 15%; left: -20%; animation-duration: 30s; animation-delay: 5s; }
+        .cloud:nth-child(3) { top: 8%; left: -15%; animation-duration: 22s; animation-delay: 10s; }
+
+        @keyframes float {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        @media (max-width: 500px) {
+            h1 { font-size: 2rem; }
+            .hole { width: 90px; height: 90px; }
+            .mole { font-size: 3rem; }
+            .game-grid { gap: 12px; }
+            .score-board { font-size: 1.2rem; gap: 15px; padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="cloud">☁️</div>
+    <div class="cloud">☁️</div>
+    <div class="cloud">⛅</div>
+
+    <h1>🐹 Whack-a-Mole! 🔨</h1>
+    
+    <div class="instructions">Click the hamster when it pops up!</div>
+
+    <div class="score-board">
+        <div>Score: <span id="score">0</span></div>
+        <div>Time: <span id="timer">30</span>s</div>
+        <div>Best: <span id="best">0</span></div>
+    </div>
+
+    <div class="message" id="message">Press START to play!</div>
+
+    <div class="game-grid" id="gameGrid">
+        <div class="hole" data-index="0"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="1"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="2"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="3"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="4"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="5"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="6"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="7"><div class="mole">🐹</div></div>
+        <div class="hole" data-index="8"><div class="mole">🐹</div></div>
+    </div>
+
+    <button class="btn btn-start" id="startBtn" onclick="startGame()">▶ START</button>
+
+    <div class="grass"></div>
+
+    <script>
+        let score = 0;
+        let timeLeft = 30;
+        let gameRunning = false;
+        let gameTimer = null;
+        let moleTimer = null;
+        let bestScore = localStorage.getItem('whackBest') || 0;
+        let currentMole = null;
+
+        document.getElementById('best').textContent = bestScore;
+
+        const holes = document.querySelectorAll('.hole');
+        const moles = document.querySelectorAll('.mole');
+        const scoreEl = document.getElementById('score');
+        const timerEl = document.getElementById('timer');
+        const messageEl = document.getElementById('message');
+        const startBtn = document.getElementById('startBtn');
+
+        // Add click handlers to holes
+        holes.forEach((hole, index) => {
+            hole.addEventListener('click', () => whack(index));
+        });
+
+        function startGame() {
+            if (gameRunning) return;
+            
+            score = 0;
+            timeLeft = 30;
+            gameRunning = true;
+            scoreEl.textContent = score;
+            timerEl.textContent = timeLeft;
+            messageEl.textContent = 'Go go go! 🎉';
+            startBtn.textContent = '🎮 Playing...';
+            startBtn.classList.remove('btn-start');
+            startBtn.classList.add('btn-stop');
+
+            // Start countdown
+            gameTimer = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 5) {
+                    messageEl.textContent = '⏰ Hurry! ' + timeLeft + 's left!';
+                }
+
+                if (timeLeft <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            // Start showing moles
+            showMole();
+        }
+
+        function showMole() {
+            if (!gameRunning) return;
+
+            // Hide all moles first
+            moles.forEach(m => {
+                m.classList.remove('up');
+                m.classList.remove('hit');
+            });
+
+            // Pick random hole(s)
+            let numMoles = Math.random() > 0.7 ? 2 : 1;
+            let indices = [];
+            
+            while (indices.length < numMoles) {
+                let idx = Math.floor(Math.random() * 9);
+                if (!indices.includes(idx)) {
+                    indices.push(idx);
+                }
+            }
+
+            indices.forEach(idx => {
+                moles[idx].classList.add('up');
+            });
+
+            currentMole = indices;
+
+            // Mole stays up for a random time
+            let showTime = Math.max(600, 1200 - (30 - timeLeft) * 20);
+            moleTimer = setTimeout(() => {
+                moles.forEach(m => m.classList.remove('up'));
+                // Show next mole after a short pause
+                let pause = Math.random() * 400 + 200;
+                setTimeout(showMole, pause);
+            }, showTime);
+        }
+
+        function whack(index) {
+            if (!gameRunning) return;
+            
+            const mole = moles[index];
+            if (mole.classList.contains('up')) {
+                // Hit!
+                score++;
+                scoreEl.textContent = score;
+                mole.classList.remove('up');
+                mole.classList.add('hit');
+                
+                // Show hit effect
+                showHitEffect(holes[index]);
+                
+                // Play a fun message sometimes
+                if (score % 5 === 0) {
+                    const messages = ['🌟 Amazing!', '🔥 On fire!', '⭐ Super!', '🎯 Great aim!', '💪 Keep going!'];
+                    messageEl.textContent = messages[Math.floor(Math.random() * messages.length)];
+                }
+            }
+        }
+
+        function showHitEffect(hole) {
+            const effect = document.createElement('div');
+            effect.className = 'hit-effect';
+            effect.textContent = '+1 ⭐';
+            effect.style.left = '50%';
+            effect.style.top = '50%';
+            effect.style.transform = 'translate(-50%, -50%)';
+            hole.appendChild(effect);
+            
+            setTimeout(() => effect.remove(), 500);
+        }
+
+        function endGame() {
+            gameRunning = false;
+            clearInterval(gameTimer);
+            clearTimeout(moleTimer);
+            
+            // Hide all moles
+            moles.forEach(m => {
+                m.classList.remove('up');
+                m.classList.remove('hit');
+            });
+
+            // Update best score
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('whackBest', bestScore);
+                document.getElementById('best').textContent = bestScore;
+                messageEl.textContent = '🏆 NEW BEST SCORE! ' + score + '! 🏆';
+            } else {
+                messageEl.textContent = '🎉 Game Over! You got ' + score + ' points!';
+            }
+
+            startBtn.textContent = '▶ PLAY AGAIN';
+            startBtn.classList.remove('btn-stop');
+            startBtn.classList.add('btn-start');
+        }
+    </script>
+</body>
+</html>
